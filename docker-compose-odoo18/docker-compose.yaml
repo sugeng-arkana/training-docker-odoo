@@ -1,0 +1,42 @@
+version: '3.7'
+
+services:
+  odoo:
+#    image: custom-odoo:18.0-20260212
+    image: arkana-odoo:8.0-20260211
+    container_name: staging-odoo
+    restart: unless-stopped
+    depends_on:
+      - db
+    networks:
+      - odoo_network
+    environment:
+      - HOST=staging-db
+      - USER=odoo
+      - PASSWORD=2026@rkana
+    volumes:
+      - ./odoo_enterprise_addons:/mnt/enterprise
+      - ./odoo_extra_addons:/mnt/extra-addons
+      - ./odoo_config:/etc/odoo
+      - ./data_odoo:/var/lib/odoo
+    ports:
+      - 8069:8069
+      - 9072:8072
+  db:
+    image: postgres:17
+    container_name: staging-db
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=odoo
+      - POSTGRES_PASSWORD=2026@rkana
+      - POSTGRES_DB=postgres
+    volumes:
+      - ./data_db:/var/lib/postgresql/data
+    networks:
+      - odoo_network
+    ports:
+      - 5432:5432
+
+networks:
+  odoo_network:
+    external: true
